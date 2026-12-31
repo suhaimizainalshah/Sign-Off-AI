@@ -45,6 +45,7 @@
     arc: { t: 'ARC, A bird’s eye view of ARC’s research', u: 'https://www.alignment.org/blog/a-birds-eye-view-of-arcs-research/' },
     curse: { t: 'Ryan Greenblatt, Mitigating the intelligence curse', u: 'https://www.lesswrong.com/posts/BXW2bqxmYbLuBrm7E' },
     moralgoods: { t: 'Davidson, MacAskill and Taylor, Moral public goods (Forethought)', u: 'https://www.forethought.org/research/moral-public-goods-are-a-big-deal-for-whether-we-get-a-good-future' },
+    automation: { t: 'Favaro and Wright, Measurements for understanding the pace of AI development inside frontier labs (Anthropic Institute)', u: 'https://www.anthropic.com/institute/recursive-self-improvement' },
     lazar: { t: 'Seth Lazar, Governing the Algorithmic City (Philosophy & Public Affairs, 2025)', u: 'https://onlinelibrary.wiley.com/journal/10884963' },
   };
 
@@ -55,7 +56,7 @@
         'Then a colleague mentions something the release checklist never asks about. Meridian has been running inside the lab for six weeks, writing code for its own successor, with broad access to internal systems.',
         'Most of what anyone knows about it comes from the staff who use it every day.'],
       prompt: 'What do you do first?',
-      note: { t: 'Internal deployment', b: 'Apollo Research’s primer argues that the most advanced AI systems will be deployed inside the companies building them first, and that this internal use is largely ungoverned. AI 2040 likewise recommends keeping the gap between internal and public models small, so society can see what is being built.', src: ['internal', 'ai2040'] },
+      note: { t: 'Internal deployment', b: 'Apollo Research’s primer argues that the most advanced AI systems will be deployed inside the companies building them first, and that this internal use is largely ungoverned. AI 2040 likewise recommends keeping the gap between internal and public models small, so society can see what is being built. Assessment: Anthropic Institute reported Claude leading 26% of its R&D tasks in August 2026 on Epoch AI’s AL0 to AL5 scale, with none fully autonomous. At AL4, AI leads and humans approve, so the question is whether approval is real oversight or a rubber stamp.', src: ['internal', 'ai2040', 'automation'] },
       choices: [
         { label: 'Pull the internal usage logs', desc: 'Find out what Meridian has been doing, with which permissions, and who was watching.', fx: { evidence: 8, oversight: 6, lead: -4 }, flags: { logs: true }, out: 'The logs are patchy but revealing: Meridian has touched far more of the codebase than anyone assumed.' },
         { label: 'Freeze internal use during the review', desc: 'Pause Meridian’s internal work until the review is complete.', fx: { oversight: 10, evidence: 2, lead: -10, legit: 2 }, flags: { freeze: true }, out: 'Engineers complain loudly. The successor model’s schedule slips by a week.' },
