@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sign-Off: would you ship this AI?</title>
+<meta name="description" content="A free choose-your-own-adventure game about how anyone knows whether an AI model is safe. Predict real research findings, weigh evidence, and decide whether to sign off. Built from published AI safety research. No tracking.">
+<meta property="og:title" content="Sign-Off: would you ship this AI?">
+<meta property="og:description" content="Five days, one model, real research findings. Predict, weigh the evidence and decide who gets to decide.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='6' fill='%23181C24'/%3E%3Cpath d='M9 18l5 5 11-12' stroke='%23B79CFF' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --bg:#ECEEEA; --surface:#F8F9F6; --sunk:#DFE2DC; --ink:#161A20; --muted:#535B66; --line:#C6CBC3;
+  --signal:#5B3FA8; --verify:#0B6E66; --danger:#B42D35; --focus:#1D5FD0;
+  --display:"Archivo", "Arial Narrow", "Segoe UI", system-ui, sans-serif;
+  --body:"Literata", "Iowan Old Style", Georgia, serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme: dark;
+    --bg:#101318; --surface:#181C24; --sunk:#12161D; --ink:#E7EAF0; --muted:#A0A8B5; --line:#2A3140;
+    --signal:#B79CFF; --verify:#4FD1C4; --danger:#FF7276; --focus:#8AB4FF;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --bg:#101318; --surface:#181C24; --sunk:#12161D; --ink:#E7EAF0; --muted:#A0A8B5; --line:#2A3140;
+    --signal:#B79CFF; --verify:#4FD1C4; --danger:#FF7276; --focus:#8AB4FF;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.6;min-height:100vh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Header: identity, timeline spine, tools */
+.bar{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2rem;padding:1rem clamp(1rem,4vw,2.5rem);border-bottom:1px solid var(--line);background:var(--surface)}
+.brand{display:flex;align-items:center;gap:.75rem}
+.brand h1{font-family:var(--display);font-weight:700;font-size:1.15rem;margin:0;line-height:1.1}
+.brand p{margin:0;font-size:.85rem;color:var(--muted)}
+.track{list-style:none;margin:0;padding:0;display:flex;align-items:center;justify-content:space-between;position:relative;max-width:560px;width:100%;justify-self:center}
+.track::before{content:"";position:absolute;left:6px;right:6px;top:7px;height:2px;background:var(--line)}
+.track .fill{position:absolute;left:6px;top:7px;height:2px;background:var(--verify);transition:width .5s ease}
+.track li{position:relative;display:flex;flex-direction:column;align-items:center;gap:.3rem;font-family:var(--display);font-size:.78rem;color:var(--muted)}
+.track .dot{width:16px;height:16px;border-radius:50%;background:var(--surface);border:2px solid var(--line)}
+.track li.done .dot{background:var(--verify);border-color:var(--verify)}
+.track li.now .dot{background:var(--surface);border-color:var(--signal);box-shadow:0 0 0 4px color-mix(in srgb,var(--signal) 25%,transparent)}
+.track li.now{color:var(--ink);font-weight:600}
+.tools{display:flex;gap:.5rem;align-items:center}
+.tbtn{white-space:nowrap;background:none;border:1px solid var(--line);border-radius:4px;padding:.35rem .7rem;font-family:var(--display);font-size:.85rem;cursor:pointer}
+.tbtn:hover:not(:disabled){border-color:var(--ink)}
+.tbtn:disabled{opacity:.4;cursor:not-allowed}
+.tbtn[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+
+/* Stage */
+.stage{flex:1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(1.5rem,4vw,3.5rem);max-width:1240px;width:100%;margin:0 auto;padding:clamp(1.25rem,4vw,2.75rem) clamp(1rem,4vw,2.5rem)}
+.viewport{position:sticky;top:1.5rem;align-self:start;display:flex;flex-direction:column;gap:1rem}
+figure.art{margin:0;aspect-ratio:400/260;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:#0A1630;position:relative}
+figure.art svg{display:block;width:100%;height:100%}
+figure.art figcaption{position:absolute;left:0;right:0;bottom:0;padding:.5rem .8rem;font-size:.8rem;color:#DCE6F2;background:linear-gradient(transparent,rgba(5,12,24,.85))}
+
+.meters{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:1rem 1.1rem;display:grid;gap:.7rem}
+.meters h3{margin:0 0 .1rem;font-family:var(--display);font-size:.95rem;font-weight:600}
+.meter{display:grid;grid-template-columns:6.2rem 1fr 2.2rem 3rem;align-items:center;gap:.6rem;font-size:.9rem}
+.meter .lab{font-family:var(--display);font-weight:500}
+.meter .barw{height:8px;background:var(--sunk);border-radius:4px;overflow:hidden}
+.meter .bar{height:100%;background:var(--verify);border-radius:4px;transition:width .6s ease,background .3s}
+.meter.low .bar{background:var(--danger)}
+.meter .val{font-family:var(--display);text-align:right;font-variant-numeric:tabular-nums}
+.meter .d{font-family:var(--display);font-size:.8rem;text-align:left;opacity:0;transition:opacity .3s}
+.meter .d.show{opacity:1}
+.d.up{color:var(--verify)} .d.down{color:var(--danger)}
+.meters .legend{margin:0;font-size:.8rem;color:var(--muted)}
+
+/* Story column */
+.story{max-width:38rem}
+.big{font-family:var(--display);font-weight:700;font-size:clamp(3rem,7vw,4.75rem);line-height:.9;margin:0;color:var(--signal);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.story h2:focus{outline:none}
+.story h2{font-family:var(--display);font-weight:600;font-size:clamp(1.45rem,2.6vw,1.9rem);line-height:1.2;margin:.6rem 0 1rem}
+.prose p{margin:0 0 1rem;line-height:1.7}
+.prompt{font-weight:600}
+
+.choices{list-style:none;margin:1.5rem 0 0;padding:0;display:grid;gap:.6rem}
+.choice{width:100%;display:grid;grid-template-columns:2.2rem 1fr;gap:.8rem;align-items:start;text-align:left;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:4px 6px 6px 4px;padding:.85rem 1rem;cursor:pointer;transition:border-color .15s,transform .15s}
+.choice:hover{border-left-color:var(--signal)}
+.choice:active{transform:translateY(1px)}
+.choice .k{font-family:var(--display);font-weight:700;font-size:1rem;width:2rem;height:2rem;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;color:var(--muted)}
+.choice:hover .k{border-color:var(--signal);color:var(--signal)}
+.choice strong{display:block;font-family:var(--display);font-weight:600;font-size:1.05rem;line-height:1.3}
+.choice .desc{display:block;color:var(--muted);font-size:.95rem;line-height:1.5;margin-top:.15rem}
+.fx{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.45rem}
+.chip{font-family:var(--display);font-size:.75rem;padding:.1rem .45rem;border-radius:3px;border:1px solid currentColor}
+.chip.up{color:var(--verify)} .chip.down{color:var(--danger)} .chip.flag{color:var(--signal)}
+
+.outcome{margin-top:1.5rem;padding:1rem 1.2rem;border-left:4px solid var(--verify);background:var(--surface);border-radius:0 6px 6px 0}
+.outcome .picked{font-family:var(--display);font-size:.9rem;color:var(--muted);margin:0 0 .35rem}
+.outcome p{margin:0 0 .75rem}
+.primary{margin-top:1.25rem;background:var(--ink);color:var(--surface);border:0;border-radius:4px;padding:.75rem 1.3rem;font-family:var(--display);font-weight:600;font-size:1rem;cursor:pointer}
+.primary:hover{filter:brightness(1.15)}
+.secondary{margin-top:1.25rem;margin-left:.5rem;background:none;border:1px solid var(--line);border-radius:4px;padding:.72rem 1.2rem;font-family:var(--display);font-weight:600;font-size:1rem;cursor:pointer}
+.secondary:hover{border-color:var(--ink)}
+.kbd{font-family:var(--display);font-size:.8rem;color:var(--muted);margin-top:.9rem}
+
+details.note{margin-top:1.75rem;border-top:1px solid var(--line);padding-top:1rem}
+details.note summary{cursor:pointer;font-family:var(--display);font-weight:600;font-size:.95rem;color:var(--verify);list-style:none;display:flex;align-items:center;gap:.5rem}
+details.note summary::-webkit-details-marker{display:none}
+details.note summary::before{content:"+";display:inline-grid;place-items:center;width:1.2rem;height:1.2rem;border:1px solid currentColor;border-radius:3px;font-size:.85rem}
+details.note[open] summary::before{content:"−"}
+details.note p{margin:.7rem 0 .3rem;font-size:.95rem;color:var(--ink)}
+details.note .src{font-size:.82rem;color:var(--muted);font-style:italic}
+
+.reflect{margin:1.5rem 0;padding:1rem 1.2rem;border:1px solid var(--signal);border-radius:6px}
+.reflect h3,.recap h3{margin:0 0 .4rem;font-family:var(--display);font-size:1rem;font-weight:600}
+.reflect p{margin:0}
+.recap ol{margin:.3rem 0 0;padding-left:1.2rem;font-size:.95rem}
+.recap li{margin:.2rem 0}
+.recap .y{font-family:var(--display);color:var(--muted);margin-right:.35rem}
+.factors{margin:.5rem 0 1rem;padding-left:1.2rem}
+.factors li{margin:.25rem 0}
+
+footer{border-top:1px solid var(--line);padding:1rem clamp(1rem,4vw,2.5rem);font-size:.82rem;color:var(--muted)}
+footer p{max-width:72rem;margin:0 auto}
+footer a{color:inherit}
+
+@media (max-width:900px){
+  .bar{grid-template-columns:1fr auto;gap:1rem}
+  .track{grid-column:1/-1;grid-row:2;max-width:none}
+  .stage{grid-template-columns:1fr}
+  .viewport{display:contents}
+  figure.art{order:1}
+  .story{order:2;max-width:none}
+  .meters{order:3}
+}
+@media (hover:none){.kbd{display:none}}
+@media (max-width:480px){
+  .brand p{display:none}
+  .meter{grid-template-columns:5.4rem 1fr 2rem 2.6rem}
+  .tbtn{padding:.3rem .5rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+
+.predict{margin-top:1.5rem;padding:1.1rem 1.2rem;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--signal);border-radius:4px 6px 6px 4px}
+.predict .q{margin:0 0 .9rem;font-weight:600}
+.predict label{font-family:var(--display);font-weight:600;font-size:.95rem}
+.predict output{color:var(--signal);font-variant-numeric:tabular-nums}
+.predict input[type=range]{width:100%;margin:.6rem 0 .2rem;accent-color:var(--signal)}
+.predict .ends{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);font-family:var(--display)}
+.reveal{margin-top:1.25rem;padding:1rem 1.2rem;border:1px solid var(--verify);border-radius:6px}
+.reveal p{margin:0 0 .5rem}.reveal .picked{font-family:var(--display);color:var(--verify);font-weight:600}
+details.note .src a{color:inherit}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="2" width="30" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 18l5 5 11-12" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><h1>Sign-Off</h1><p>Would you ship this AI?</p></div>
+  </div>
+  <ol class="track" id="track" aria-label="Progress through the week"></ol>
+  <div class="tools">
+    <button class="tbtn" id="hintsBtn" aria-pressed="false" title="Show how each choice moves your standing">Show effects</button>
+    <button class="tbtn" id="undoBtn" title="Undo last step (U)">Undo</button>
+    <button class="tbtn" id="restartBtn" title="Back to the start">Restart</button>
+  </div>
+</header>
+<main class="stage">
+  <section class="viewport" aria-label="Scene and standing">
+    <figure class="art" id="art"></figure>
+    <div class="meters" id="meters">
+      <h3>Your review</h3>
+      <div id="meterRows"></div>
+      <p class="legend">Bars below 30 turn red. The ending weighs evidence and legitimacy separately.</p>
+    </div>
+  </section>
+  <section class="story" id="story" aria-live="polite"></section>
+</main>
+<footer>
+  <p>Unofficial educational simulation by Suhaimi Bin Zainal Shah (<a href="https://aibenar.dev">AI Benar</a>). Meridian and its lab are fictional. Each prediction is based on a published finding, credited in its field note; findings are paraphrased and should be checked against the originals. Not affiliated with or endorsed by any lab or author cited. No tracking: progress is saved only in this browser. Companion games: <a href="https://github.com/suhaimizainalshah/scramble">The Scramble</a> and <a href="https://github.com/suhaimizainalshah/choose-a-path">Choose a Path</a>.</p>
+</footer>
+<script src="game.js"></script>
+<script>
+/* ---------- Illustrations (original SVG, drawn in code) ---------- */
+var C = {cyan:"#3FC1C9", amber:"#F2A93B", red:"#E5484D", ink:"#0B1426", deep:"#0F1E38", pale:"#DCE6F2"};
+function rng(seed){var x=seed%2147483647; if(x<=0)x+=2147483646; return function(){x=(x*16807)%2147483647;return (x-1)/2147483646;};}
+function stars(seed,n,h){var r=rng(seed),o="";for(var i=0;i<n;i++){o+='<circle cx="'+(r()*400).toFixed(1)+'" cy="'+(r()*h).toFixed(1)+'" r="'+(r()*1.1+.2).toFixed(2)+'" fill="#fff" opacity="'+(r()*.6+.2).toFixed(2)+'"/>';}return o;}
+function wrap(inner,top,bottom,seed,label){
+  return '<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" role="img" aria-label="'+label+'"><defs>'+
+  '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+top+'"/><stop offset="1" stop-color="'+bottom+'"/></linearGradient>'+
+  '<radialGradient id="gA"><stop offset="0" stop-color="'+C.amber+'" stop-opacity=".75"/><stop offset="1" stop-color="'+C.amber+'" stop-opacity="0"/></radialGradient>'+
+  '<radialGradient id="gC"><stop offset="0" stop-color="'+C.cyan+'" stop-opacity=".7"/><stop offset="1" stop-color="'+C.cyan+'" stop-opacity="0"/></radialGradient>'+
+  '<radialGradient id="gR"><stop offset="0" stop-color="'+C.red+'" stop-opacity=".8"/><stop offset="1" stop-color="'+C.red+'" stop-opacity="0"/></radialGradient>'+
+  '</defs><rect width="400" height="260" fill="url(#sky)"/>'+stars(seed,70,180)+inner+'</svg>';
+}
+var ART = {
+  racks:function(){var o='<rect x="0" y="230" width="400" height="30" fill="'+C.ink+'"/><rect x="170" y="18" width="60" height="22" rx="3" fill="'+C.deep+'" stroke="'+C.cyan+'"/>';
+    for(var i=0;i<6;i++){var x=30+i*58,h=170-i*6;o+='<rect x="'+x+'" y="'+(230-h)+'" width="44" height="'+h+'" fill="'+C.deep+'" stroke="'+C.pale+'" stroke-opacity=".3"/>';for(var l=0;l<9;l++){o+='<rect x="'+(x+6)+'" y="'+(236-h+l*17)+'" width="32" height="4" fill="'+(l%3?C.cyan:C.amber)+'" opacity=".55"/>';}o+='<path d="M'+(x+22)+' '+(230-h)+' L200 40" stroke="'+C.cyan+'" stroke-width="1" opacity=".7"/>';}
+    return wrap(o,"#081327","#16274A",109,"Server racks with fine verification lines running to a monitor above");},
+
+  twin:function(){var o='';
+    [[40,'#3FC1C9','max','min','errors: ?/30'],[220,'#F2A93B','a','b','errors: ?/30']].forEach(function(p){var x=p[0];o+='<rect x="'+x+'" y="45" width="140" height="150" rx="6" fill="'+C.deep+'" stroke="'+p[1]+'" stroke-opacity=".8"/>';
+      o+='<text x="'+(x+12)+'" y="75" font-family="ui-monospace,monospace" font-size="11" fill="'+C.pale+'">fn randomNum(</text><text x="'+(x+12)+'" y="93" font-family="ui-monospace,monospace" font-size="11" fill="'+p[1]+'">  '+p[2]+', '+p[3]+')</text>';
+      for(var l=0;l<4;l++){o+='<rect x="'+(x+12)+'" y="'+(108+l*14)+'" width="'+(60+((l*29)%50))+'" height="5" fill="'+C.pale+'" opacity=".35"/>';}
+      o+='<text x="'+(x+70)+'" y="182" text-anchor="middle" font-family="Archivo,sans-serif" font-size="15" font-weight="700" fill="'+p[1]+'">'+p[4]+'</text>';});
+    o+='<path d="M186 120 L214 120" stroke="'+C.pale+'" stroke-width="2"/><path d="M208 114 L214 120 L208 126" stroke="'+C.pale+'" stroke-width="2" fill="none"/>';
+    return wrap(o,"#081327","#1B2E4F",201,"Two code panels: the original parameter names and renamed ones, with error counts still unknown");},
+  probe:function(){var o='';for(var y=0;y<8;y++)for(var x=0;x<14;x++){o+='<circle cx="'+(40+x*24)+'" cy="'+(50+y*22)+'" r="3" fill="'+C.cyan+'" opacity="'+(.15+((x*7+y*3)%10)/14).toFixed(2)+'"/>';}
+    o+='<rect x="0" y="118" width="400" height="10" fill="'+C.amber+'" opacity=".35"/><ellipse cx="200" cy="123" rx="120" ry="40" fill="url(#gA)" opacity=".6"/>';
+    o+='<rect x="120" y="190" width="160" height="34" rx="4" fill="'+C.deep+'" stroke="'+C.amber+'"/><text x="200" y="212" text-anchor="middle" font-family="Archivo,sans-serif" font-size="12" fill="'+C.pale+'">“…this may be a test…”</text>';
+    return wrap(o,"#060E1E","#16264A",211,"A grid of activations scanned by a beam, with a text readout below");},
+  loop:function(){var o='<circle cx="200" cy="130" r="70" fill="none" stroke="'+C.amber+'" stroke-width="3" stroke-dasharray="300 140"/><path d="M262 92 l14 -2 l-4 14" fill="none" stroke="'+C.amber+'" stroke-width="3"/>';
+    o+='<rect x="168" y="104" width="64" height="52" rx="4" fill="'+C.deep+'" stroke="'+C.cyan+'"/><text x="200" y="136" text-anchor="middle" font-family="Archivo,sans-serif" font-size="13" font-weight="700" fill="'+C.cyan+'">PASS</text>';
+    o+='<circle cx="200" cy="130" r="110" fill="url(#gR)" opacity=".25"/>';
+    return wrap(o,"#0A1022","#22203A",221,"A loop arrow circling a test marked pass");},
+  swarm:function(){var o='<circle cx="200" cy="135" r="26" fill="'+C.deep+'" stroke="'+C.pale+'"/><text x="200" y="140" text-anchor="middle" font-family="Archivo,sans-serif" font-size="12" fill="'+C.pale+'">score</text>';
+    for(var i=0;i<9;i++){var a=i/9*Math.PI*2,x=200+Math.cos(a)*105,y=135+Math.sin(a)*80,bad=(i===2||i===6);o+='<line x1="'+x.toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="200" y2="135" stroke="'+(bad?C.red:C.cyan)+'" stroke-width="'+(bad?2:1)+'" stroke-dasharray="'+(bad?'3 4':'0')+'" opacity=".8"/><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="9" fill="'+C.deep+'" stroke="'+(bad?C.red:C.cyan)+'"/>';}
+    return wrap(o,"#081327","#1A2B48",231,"Nine auditor nodes linked to a central score, two links dashed red");},
+  pulse:function(){var o='<path d="M0 140 L120 140 C140 140 145 110 160 110 C175 110 180 170 195 170 C210 170 215 120 230 120 C245 120 250 140 270 140 L400 140" fill="none" stroke="'+C.cyan+'" stroke-width="2.5"/>';
+    o+='<circle cx="320" cy="80" r="22" fill="none" stroke="'+C.amber+'" stroke-width="2"/><text x="320" y="88" text-anchor="middle" font-family="Archivo,sans-serif" font-size="22" font-weight="700" fill="'+C.amber+'">?</text>';
+    return wrap(o,"#070C1A","#1E2240",241,"A gentle signal line with a question mark beside it");},
+  lens:function(){var o='<rect x="90" y="40" width="160" height="190" rx="4" fill="'+C.pale+'" opacity=".12" stroke="'+C.pale+'" stroke-opacity=".5"/>';
+    for(var l=0;l<10;l++){o+='<rect x="106" y="'+(60+l*16)+'" width="'+(90+((l*37)%40))+'" height="5" fill="'+C.pale+'" opacity=".45"/>';}
+    o+='<circle cx="250" cy="150" r="52" fill="url(#gC)" opacity=".5" stroke="'+C.cyan+'" stroke-width="4"/><line x1="287" y1="187" x2="335" y2="235" stroke="'+C.cyan+'" stroke-width="10" stroke-linecap="round"/>';
+    return wrap(o,"#081327","#1B2E4F",251,"A magnifying glass over a document");},
+  gate:function(){var o='<rect x="0" y="220" width="400" height="40" fill="'+C.ink+'"/>';
+    [['#3FC1C9',55],['#3FC1C9',145],['#F2A93B',235],['#E5484D',325]].forEach(function(d,i){o+='<rect x="'+(d[1]-28)+'" y="90" width="56" height="130" rx="28" fill="'+C.deep+'" stroke="'+d[0]+'" stroke-opacity=".85"/><circle cx="'+(d[1]+14)+'" cy="158" r="3" fill="'+d[0]+'"/>';});
+    o+='<ellipse cx="200" cy="225" rx="220" ry="20" fill="url(#gA)" opacity=".5"/>';
+    return wrap(o,"#081327","#24304D",261,"Four arched doors side by side");},
+  dial:function(){var o='<circle cx="200" cy="135" r="80" fill="'+C.deep+'" stroke="'+C.pale+'" stroke-opacity=".6"/>';
+    for(var i=0;i<24;i++){var a=(i/24)*Math.PI*2,r1=70,r2=i%6?76:80;o+='<line x1="'+(200+Math.cos(a)*r1).toFixed(1)+'" y1="'+(135+Math.sin(a)*r1).toFixed(1)+'" x2="'+(200+Math.cos(a)*r2).toFixed(1)+'" y2="'+(135+Math.sin(a)*r2).toFixed(1)+'" stroke="'+C.pale+'" opacity=".6"/>';}
+    o+='<line x1="200" y1="135" x2="250" y2="90" stroke="'+C.amber+'" stroke-width="4" stroke-linecap="round"/><circle cx="200" cy="135" r="8" fill="'+C.amber+'"/>';
+    [[60,60],[340,60],[60,210],[340,210]].forEach(function(p){o+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="12" fill="none" stroke="'+C.cyan+'" opacity=".7"/><line x1="'+p[0]+'" y1="'+p[1]+'" x2="200" y2="135" stroke="'+C.cyan+'" stroke-dasharray="2 6" opacity=".4"/>';});
+    return wrap(o,"#081327","#1B2E4F",271,"A large dial with four distant figures connected to it");},
+  fracture:function(){var r=rng(13),o='';
+    for(var y=0;y<6;y++)for(var x=0;x<10;x++){var dx=(r()-.5)*(x>4?14:4),dy=(r()-.5)*(x>4?14:4),red=r()<.18;o+='<rect x="'+(22+x*36+dx).toFixed(1)+'" y="'+(30+y*36+dy).toFixed(1)+'" width="30" height="30" fill="'+(red?C.red:C.deep)+'" fill-opacity="'+(red?.55:1)+'" stroke="'+C.cyan+'" stroke-opacity=".35"/>';}
+    o+='<path d="M200 10 L188 80 L214 130 L192 190 L206 255" fill="none" stroke="'+C.red+'" stroke-width="2"/>';
+    return wrap(o,"#070D1C","#1C1A30",163,"A grid of tiles splitting apart along a red crack");}
+};
+window.ART = ART;
+
+window.APP = {
+  key: 'sign-off-ai-v1', version: '1.0.0',
+  bigLabel: function (v) { return v.when; },
+  introBig: 'Monday', introTitle: 'Five days to sign off', introArt: 'racks', introCaption: 'Release is scheduled for Friday',
+  startLabel: 'Start the review', replayLabel: 'Replay',
+  introParas: [
+    'You lead the safety review for a frontier AI model called Meridian. The board wants it released on Friday. You have five days to decide whether to sign it off, how, and who else gets a say.',
+    'Several scenes ask you to <strong>predict</strong> a result before you see it. Each prediction is based on a real published finding, and your accuracy is scored at the end.',
+    'Your choices move four measures: <strong>Evidence</strong>, <strong>Oversight</strong>, <strong>Legitimacy</strong> and <strong>Lead</strong>. The ending judges whether your safety claims were sound and whether the people deciding had the standing to decide.'
+  ]
+};
+</script>
+<script src="ui.js"></script>
+</body>
+</html>
