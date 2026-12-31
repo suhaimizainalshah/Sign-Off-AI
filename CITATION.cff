@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this game in teaching or research, please cite it."
+title: "Sign-Off: would you ship this AI?"
+authors:
+  - family-names: "Zainal Shah"
+    given-names: "Suhaimi"
+    name-particle: "Bin"
+version: 1.0.0
+date-released: 2026-12-31
+license: MIT
+repository-code: "https://github.com/suhaimizainalshah/sign-off-ai"
+url: "https://aibenar.dev/sign-off/"
+keywords: [AI governance, AI safety, serious games, AI evaluation, interpretability]
